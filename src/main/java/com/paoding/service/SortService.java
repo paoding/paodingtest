@@ -1,11 +1,12 @@
 package com.paoding.service;
 
+import com.paoding.Sum;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 
 /**
- * 数组排序的逻辑计算层：接收整型数组与排序方向，返回排好序的新数组。
+ * 数组排序与 1 到 n 求和的逻辑计算层。
  */
 @Service
 public class SortService {
@@ -39,5 +40,16 @@ public class SortService {
             }
         }
         return sorted;
+    }
+
+    /**
+     * 计算 1 到 n 的和：1 + 2 + ... + n。
+     *
+     * @param n 上限，必须 &gt;= 0
+     * @return 1 到 n 的和（long，避免 int 溢出）
+     * @throws IllegalArgumentException n 为负数时抛出
+     */
+    public long sumToN(int n) {
+        return Sum.byFormula(n);
     }
 }

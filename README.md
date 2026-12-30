@@ -2,7 +2,7 @@
 
 测试仓库 —— 用于验证 Git / SSH 通路，包含两个示例：
 
-- **1 到 n 的求和**：纯 Java 实现 + JUnit 5 测试
+- **1 到 n 的求和**：纯 Java 实现 + JUnit 5 测试，以及 `GET /api/sum` HTTP API
 - **数组排序 HTTP API**：Spring Boot 实现，Controller → Service 分层
 
 ## 目录结构
@@ -18,12 +18,12 @@ paodingtest/
     │   ├── Sum.java                        # 求和逻辑：公式实现 + 循环实现
     │   ├── App.java                        # 命令行入口，打印求和过程
     │   ├── Application.java                # Spring Boot 启动类（Web 服务入口）
-    │   ├── controller/SortController.java  # HTTP API：GET /api/sort
-    │   └── service/SortService.java        # 排序逻辑计算
+    │   ├── controller/SortController.java  # HTTP API：GET /api/sort、GET /api/sum
+    │   └── service/SortService.java        # 排序逻辑 + 1 到 n 求和
     └── test/java/com/paoding/
         ├── SumTest.java                            # JUnit 5 测试
         ├── controller/SortControllerTest.java      # MockMvc 接口测试
-        └── service/SortServiceTest.java            # 排序单元测试
+        └── service/SortServiceTest.java            # 排序与求和单元测试
 ```
 
 ## 数组排序 HTTP API
@@ -51,6 +51,21 @@ curl 'http://localhost:8080/api/sort?numbers=5,3,8,1&order=desc'
 ```
 
 参数缺失、含非法整数或 `order` 非法时返回 `400`，如 `{"error":"numbers 含非法整数: \"abc\""}`。
+
+## 1 到 n 求和 HTTP API
+
+`GET /api/sum`，Controller 接收 `n` 后调用 `SortService.sumToN(int n)` 完成求和（底层复用 `Sum.byFormula`）。
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `n` | 是 | 求和上限，整数且 `>= 0` |
+
+```bash
+curl 'http://localhost:8080/api/sum?n=100'
+# -> {"n":100,"sum":5050}
+```
+
+负数 `n` 或参数缺失、非整数时返回 `400`，如 `{"error":"n 必须 >= 0，当前传入 -1"}`。
 
 ## Sum 类
 

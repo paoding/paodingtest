@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(SortController.class)
 @Import(SortService.class)
-@DisplayName("数组排序 HTTP API")
+@DisplayName("数组排序与求和 HTTP API")
 class SortControllerTest {
 
     @Autowired
@@ -67,5 +67,38 @@ class SortControllerTest {
                         .param("order", "up"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    @DisplayName("1 到 n 求和：GET /api/sum?n=100")
+    void testSumToN() throws Exception {
+        mockMvc.perform(get("/api/sum").param("n", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.n").value(100))
+                .andExpect(jsonPath("$.sum").value(5050));
+    }
+
+    @Test
+    @DisplayName("n=0 返回 0")
+    void testSumZero() throws Exception {
+        mockMvc.perform(get("/api/sum").param("n", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.n").value(0))
+                .andExpect(jsonPath("$.sum").value(0));
+    }
+
+    @Test
+    @DisplayName("负数 n 返回 400 并带错误信息")
+    void testSumNegative() throws Exception {
+        mockMvc.perform(get("/api/sum").param("n", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    @DisplayName("缺少 n 参数返回 400")
+    void testSumMissingN() throws Exception {
+        mockMvc.perform(get("/api/sum"))
+                .andExpect(status().isBadRequest());
     }
 }

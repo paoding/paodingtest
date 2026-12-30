@@ -5,9 +5,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@DisplayName("数组排序 Service")
+@DisplayName("数组排序与求和 Service")
 class SortServiceTest {
 
     private final SortService sortService = new SortService();
@@ -56,5 +57,23 @@ class SortServiceTest {
                 () -> assertThrows(IllegalArgumentException.class, () -> sortService.sort(new int[]{1}, "up")),
                 () -> assertThrows(IllegalArgumentException.class, () -> sortService.sort(new int[]{1}, null))
         );
+    }
+
+    @Test
+    @DisplayName("sumToN 计算 1 到 n 的和")
+    void testSumToN() {
+        assertAll(
+                () -> assertEquals(0L, sortService.sumToN(0)),
+                () -> assertEquals(1L, sortService.sumToN(1)),
+                () -> assertEquals(55L, sortService.sumToN(10)),
+                () -> assertEquals(5050L, sortService.sumToN(100)),
+                () -> assertEquals(500500L, sortService.sumToN(1000))
+        );
+    }
+
+    @Test
+    @DisplayName("sumToN 负数入参抛 IllegalArgumentException")
+    void testSumToNNegative() {
+        assertThrows(IllegalArgumentException.class, () -> sortService.sumToN(-1));
     }
 }

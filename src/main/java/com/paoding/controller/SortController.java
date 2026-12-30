@@ -5,7 +5,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,15 +13,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 数组排序查询接口。
+ * 数组排序与 1 到 n 求和查询接口。
  *
  * <pre>
  *   GET /api/sort?numbers=5,3,8,1&order=asc
  *   -> {"input":[5,3,8,1],"order":"asc","count":4,"sorted":[1,3,5,8]}
+ *   GET /api/sum?n=100
+ *   -> {"n":100,"sum":5050}
  * </pre>
  */
 @RestController
-@RequestMapping("/api/sort")
 public class SortController {
 
     private final SortService sortService;
@@ -35,7 +35,7 @@ public class SortController {
      * @param numbers 逗号分隔的整数，如 {@code 5,3,8,1}
      * @param order   排序方向，默认 asc
      */
-    @GetMapping
+    @GetMapping("/api/sort")
     public Map<String, Object> sort(@RequestParam String numbers,
                                     @RequestParam(defaultValue = SortService.ORDER_ASC) String order) {
         int[] input = parseNumbers(numbers);
@@ -46,6 +46,21 @@ public class SortController {
         result.put("order", order);
         result.put("count", sorted.length);
         result.put("sorted", sorted);
+        return result;
+    }
+
+    /**
+     * 计算 1 到 n 的和，调用 {@link SortService#sumToN(int)}。
+     *
+     * @param n 求和上限，必须 &gt;= 0
+     */
+    @GetMapping("/api/sum")
+    public Map<String, Object> sum(@RequestParam int n) {
+        long sum = sortService.sumToN(n);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("n", n);
+        result.put("sum", sum);
         return result;
     }
 
