@@ -1,6 +1,9 @@
 # paodingtest
 
-测试仓库 —— 用于验证 Git / SSH 通路，同时放一个带 JUnit 5 测试的 Java 示例：**1 到 n 的求和**。
+测试仓库 —— 用于验证 Git / SSH 通路，包含两个示例：
+
+- **1 到 n 的求和**：纯 Java 实现 + JUnit 5 测试
+- **数组排序 HTTP API**：Spring Boot 实现，Controller → Service 分层
 
 ## 目录结构
 
@@ -12,11 +15,42 @@ paodingtest/
 ├── ssh-test.txt
 └── src/
     ├── main/java/com/paoding/
-    │   ├── Sum.java        # 求和逻辑：公式实现 + 循环实现
-    │   └── App.java        # 命令行入口，打印求和过程
+    │   ├── Sum.java                        # 求和逻辑：公式实现 + 循环实现
+    │   ├── App.java                        # 命令行入口，打印求和过程
+    │   ├── Application.java                # Spring Boot 启动类（Web 服务入口）
+    │   ├── controller/SortController.java  # HTTP API：GET /api/sort
+    │   └── service/SortService.java        # 排序逻辑计算
     └── test/java/com/paoding/
-        └── SumTest.java    # JUnit 5 测试
+        ├── SumTest.java                            # JUnit 5 测试
+        ├── controller/SortControllerTest.java      # MockMvc 接口测试
+        └── service/SortServiceTest.java            # 排序单元测试
 ```
+
+## 数组排序 HTTP API
+
+`GET /api/sort`，Controller 接收参数后调用 `SortService` 完成排序计算。
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `numbers` | 是 | 逗号分隔的整数，如 `5,3,8,1`（允许空格） |
+| `order` | 否 | `asc` 升序（默认）/ `desc` 降序 |
+
+### 启动与调用
+
+```bash
+# 启动 Web 服务（默认端口 8080）
+mvn spring-boot:run
+
+# 升序
+curl 'http://localhost:8080/api/sort?numbers=5,3,8,1'
+# -> {"input":[5,3,8,1],"order":"asc","count":4,"sorted":[1,3,5,8]}
+
+# 降序
+curl 'http://localhost:8080/api/sort?numbers=5,3,8,1&order=desc'
+# -> {"input":[5,3,8,1],"order":"desc","count":4,"sorted":[8,5,3,1]}
+```
+
+参数缺失、含非法整数或 `order` 非法时返回 `400`，如 `{"error":"numbers 含非法整数: \"abc\""}`。
 
 ## Sum 类
 
@@ -68,4 +102,4 @@ n = 100
 
 ## 环境要求
 
-JDK 11 及以上（`pom.xml` 里 `maven.compiler.release=11`），Maven 3.6+。
+JDK 11 及以上（`pom.xml` 里 `java.version=11`），Maven 3.6+，Web 框架为 Spring Boot 2.7.18。
