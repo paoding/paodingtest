@@ -1,12 +1,13 @@
 package com.paoding.service;
 
+import com.paoding.RmbUpper;
 import com.paoding.Sum;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 
 /**
- * 数组排序与 1 到 n 求和的逻辑计算层。
+ * 数组排序、1 到 n 求和与人民币大写转换的逻辑计算层。
  */
 @Service
 public class SortService {
@@ -51,5 +52,21 @@ public class SortService {
      */
     public long sumToN(int n) {
         return Sum.byFormula(n);
+    }
+
+    /**
+     * 人民币金额大写转换：把整数金额转成财务大写文字。
+     *
+     * <pre>
+     *   10086 -> 壹万零捌拾陆元整
+     *   0     -> 零元整
+     * </pre>
+     *
+     * @param amount 金额（单位：元），必须 &gt;= 0
+     * @return 人民币大写文字
+     * @throws IllegalArgumentException amount 为负数时抛出
+     */
+    public String rmbUpper(int amount) {
+        return RmbUpper.of(amount);
     }
 }

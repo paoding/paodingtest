@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(SortController.class)
 @Import(SortService.class)
-@DisplayName("数组排序与求和 HTTP API")
+@DisplayName("数组排序、求和与人民币大写 HTTP API")
 class SortControllerTest {
 
     @Autowired
@@ -99,6 +99,38 @@ class SortControllerTest {
     @DisplayName("缺少 n 参数返回 400")
     void testSumMissingN() throws Exception {
         mockMvc.perform(get("/api/sum"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("人民币大写：GET /api/rmb-upper?amount=10086")
+    void testRmbUpper() throws Exception {
+        mockMvc.perform(get("/api/rmb-upper").param("amount", "10086"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.amount").value(10086))
+                .andExpect(jsonPath("$.upper").value("壹万零捌拾陆元整"));
+    }
+
+    @Test
+    @DisplayName("人民币大写 amount=0 返回零元整")
+    void testRmbUpperZero() throws Exception {
+        mockMvc.perform(get("/api/rmb-upper").param("amount", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.upper").value("零元整"));
+    }
+
+    @Test
+    @DisplayName("人民币大写 负数 amount 返回 400 并带错误信息")
+    void testRmbUpperNegative() throws Exception {
+        mockMvc.perform(get("/api/rmb-upper").param("amount", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    @DisplayName("人民币大写缺少 amount 参数返回 400")
+    void testRmbUpperMissingAmount() throws Exception {
+        mockMvc.perform(get("/api/rmb-upper"))
                 .andExpect(status().isBadRequest());
     }
 }

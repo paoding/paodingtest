@@ -76,4 +76,21 @@ class SortServiceTest {
     void testSumToNNegative() {
         assertThrows(IllegalArgumentException.class, () -> sortService.sumToN(-1));
     }
+
+    @Test
+    @DisplayName("rmbUpper 输出人民币大写")
+    void testRmbUpper() {
+        assertAll(
+                () -> assertEquals("零元整", sortService.rmbUpper(0)),
+                () -> assertEquals("壹万零捌拾陆元整", sortService.rmbUpper(10086)),
+                () -> assertEquals("贰拾壹亿肆仟柒佰肆拾捌万叁仟陆佰肆拾柒元整",
+                        sortService.rmbUpper(Integer.MAX_VALUE))
+        );
+    }
+
+    @Test
+    @DisplayName("rmbUpper 负数入参抛 IllegalArgumentException")
+    void testRmbUpperNegative() {
+        assertThrows(IllegalArgumentException.class, () -> sortService.rmbUpper(-1));
+    }
 }

@@ -1,9 +1,10 @@
 # paodingtest
 
-测试仓库 —— 用于验证 Git / SSH 通路，包含两个示例：
+测试仓库 —— 用于验证 Git / SSH 通路，包含三个示例：
 
 - **1 到 n 的求和**：纯 Java 实现 + JUnit 5 测试，以及 `GET /api/sum` HTTP API
 - **数组排序 HTTP API**：Spring Boot 实现，Controller → Service 分层
+- **人民币金额大写**：整数金额转财务大写文字，`GET /api/rmb-upper` HTTP API
 
 ## 目录结构
 
@@ -16,14 +17,16 @@ paodingtest/
 └── src/
     ├── main/java/com/paoding/
     │   ├── Sum.java                        # 求和逻辑：公式实现 + 循环实现
+    │   ├── RmbUpper.java                   # 整数金额转人民币财务大写
     │   ├── App.java                        # 命令行入口，打印求和过程
     │   ├── Application.java                # Spring Boot 启动类（Web 服务入口）
-    │   ├── controller/SortController.java  # HTTP API：GET /api/sort、GET /api/sum
-    │   └── service/SortService.java        # 排序逻辑 + 1 到 n 求和
+    │   ├── controller/SortController.java  # HTTP API：/api/sort、/api/sum、/api/rmb-upper
+    │   └── service/SortService.java        # 排序逻辑 + 1 到 n 求和 + 人民币大写
     └── test/java/com/paoding/
         ├── SumTest.java                            # JUnit 5 测试
-        ├── controller/SortControllerTest.java      # MockMvc 接口测试
-        └── service/SortServiceTest.java            # 排序与求和单元测试
+        ├── RmbUpperTest.java                       # 人民币大写测试
+        ├── controller/SortControllerTest.java      # MockMvc 接口测试（sort / sum / rmb-upper）
+        └── service/SortServiceTest.java            # 排序、求和与大写单元测试
 ```
 
 ## 数组排序 HTTP API
@@ -66,6 +69,29 @@ curl 'http://localhost:8080/api/sum?n=100'
 ```
 
 负数 `n` 或参数缺失、非整数时返回 `400`，如 `{"error":"n 必须 >= 0，当前传入 -1"}`。
+
+## 人民币金额大写 HTTP API
+
+`GET /api/rmb-upper`，Controller 接收 `amount` 后调用 `SortService.rmbUpper(int amount)`，
+底层是 `RmbUpper.of(int amount)`。
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `amount` | 是 | 整数金额（单位：元），`>= 0`，最大 `2147483647` |
+
+```bash
+curl 'http://localhost:8080/api/rmb-upper?amount=10086'
+# -> {"amount":10086,"upper":"壹万零捌拾陆元整"}
+
+curl 'http://localhost:8080/api/rmb-upper?amount=0'
+# -> {"amount":0,"upper":"零元整"}
+```
+
+按财务大写惯例输出：数字用 `零壹贰叁肆伍陆柒捌玖`，位权用 `拾佰仟万亿`，连续的 `0` 只读一个“零”，
+每级（万、亿）末尾的 `0` 不读，整数金额统一以“元整”结尾，如 `123456789` 输出
+`壹亿贰仟叁佰肆拾伍万陆仟柒佰捌拾玖元整`。
+
+负数 `amount`、参数缺失或非整数时返回 `400`，如 `{"error":"金额必须 >= 0，当前传入 -1"}`。
 
 ## Sum 类
 

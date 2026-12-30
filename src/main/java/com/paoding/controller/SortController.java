@@ -13,13 +13,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 数组排序与 1 到 n 求和查询接口。
+ * 数组排序、1 到 n 求和与人民币大写查询接口。
  *
  * <pre>
  *   GET /api/sort?numbers=5,3,8,1&order=asc
  *   -> {"input":[5,3,8,1],"order":"asc","count":4,"sorted":[1,3,5,8]}
  *   GET /api/sum?n=100
  *   -> {"n":100,"sum":5050}
+ *   GET /api/rmb-upper?amount=10086
+ *   -> {"amount":10086,"upper":"壹万零捌拾陆元整"}
  * </pre>
  */
 @RestController
@@ -61,6 +63,21 @@ public class SortController {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("n", n);
         result.put("sum", sum);
+        return result;
+    }
+
+    /**
+     * 人民币金额大写转换，调用 {@link SortService#rmbUpper(int)}。
+     *
+     * @param amount 金额（单位：元），必须 &gt;= 0
+     */
+    @GetMapping("/api/rmb-upper")
+    public Map<String, Object> rmbUpper(@RequestParam int amount) {
+        String upper = sortService.rmbUpper(amount);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("amount", amount);
+        result.put("upper", upper);
         return result;
     }
 
