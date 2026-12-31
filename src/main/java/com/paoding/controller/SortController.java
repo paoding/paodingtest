@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 数组排序、1 到 n 求和与人民币大写查询接口。
+ * 数组排序、1 到 n 求和、人民币大写与相减查询接口。
  *
  * <pre>
  *   GET /api/sort?numbers=5,3,8,1&order=asc
@@ -22,6 +22,8 @@ import java.util.Map;
  *   -> {"n":100,"sum":5050}
  *   GET /api/rmb-upper?amount=10086
  *   -> {"amount":10086,"upper":"壹万零捌拾陆元整"}
+ *   GET /api/subtract?a=10&b=3
+ *   -> {"a":10,"b":3,"difference":7}
  * </pre>
  */
 @RestController
@@ -78,6 +80,23 @@ public class SortController {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("amount", amount);
         result.put("upper", upper);
+        return result;
+    }
+
+    /**
+     * 计算两个整数的差：a - b，调用 {@link SortService#subtract(int, int)}。
+     *
+     * @param a 被减数
+     * @param b 减数
+     */
+    @GetMapping("/api/subtract")
+    public Map<String, Object> subtract(@RequestParam int a, @RequestParam int b) {
+        long difference = sortService.subtract(a, b);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("a", a);
+        result.put("b", b);
+        result.put("difference", difference);
         return result;
     }
 

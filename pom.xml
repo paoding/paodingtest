@@ -17,7 +17,7 @@
     <packaging>jar</packaging>
 
     <name>paodingtest</name>
-    <description>1 到 n 求和示例 + 数组排序 HTTP API（Spring Boot）</description>
+    <description>求和、人民币大写、两数相减与数组排序 HTTP API（Spring Boot）</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

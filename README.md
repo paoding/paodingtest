@@ -1,8 +1,9 @@
 # paodingtest
 
-测试仓库 —— 用于验证 Git / SSH 通路，包含三个示例：
+测试仓库 —— 用于验证 Git / SSH 通路，包含四个示例：
 
 - **1 到 n 的求和**：纯 Java 实现 + JUnit 5 测试，以及 `GET /api/sum` HTTP API
+- **两个整数相减**：纯 Java 实现 + JUnit 5 测试，以及 `GET /api/subtract` HTTP API
 - **数组排序 HTTP API**：Spring Boot 实现，Controller → Service 分层
 - **人民币金额大写**：整数金额转财务大写文字，`GET /api/rmb-upper` HTTP API
 
@@ -18,15 +19,17 @@ paodingtest/
     ├── main/java/com/paoding/
     │   ├── Sum.java                        # 求和逻辑：公式实现 + 循环实现
     │   ├── RmbUpper.java                   # 整数金额转人民币财务大写
+    │   ├── Subtract.java                   # 两个整数相减，返回 long 避免溢出
     │   ├── App.java                        # 命令行入口，打印求和过程
     │   ├── Application.java                # Spring Boot 启动类（Web 服务入口）
-    │   ├── controller/SortController.java  # HTTP API：/api/sort、/api/sum、/api/rmb-upper
-    │   └── service/SortService.java        # 排序逻辑 + 1 到 n 求和 + 人民币大写
+    │   ├── controller/SortController.java  # HTTP API：排序、求和、人民币大写与相减
+    │   └── service/SortService.java        # 排序、求和、人民币大写与相减逻辑
     └── test/java/com/paoding/
         ├── SumTest.java                            # JUnit 5 测试
         ├── RmbUpperTest.java                       # 人民币大写测试
-        ├── controller/SortControllerTest.java      # MockMvc 接口测试（sort / sum / rmb-upper）
-        └── service/SortServiceTest.java            # 排序、求和与大写单元测试
+        ├── SubtractTest.java                       # 相减单元测试
+        ├── controller/SortControllerTest.java      # MockMvc 接口测试
+        └── service/SortServiceTest.java            # Service 单元测试
 ```
 
 ## 数组排序 HTTP API
@@ -93,6 +96,22 @@ curl 'http://localhost:8080/api/rmb-upper?amount=0'
 
 负数 `amount`、参数缺失或非整数时返回 `400`，如 `{"error":"金额必须 >= 0，当前传入 -1"}`。
 
+## 两个整数相减 HTTP API
+
+`GET /api/subtract`，计算 `a - b`，返回值使用 `long`，避免两个 `int` 相减时溢出。
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `a` | 是 | 被减数，整数 |
+| `b` | 是 | 减数，整数 |
+
+```bash
+curl 'http://localhost:8080/api/subtract?a=10&b=3'
+# -> {"a":10,"b":3,"difference":7}
+```
+
+参数缺失或不是整数时返回 `400`。
+
 ## Sum 类
 
 两个互相独立的实现，用于交叉验证：
@@ -107,12 +126,15 @@ curl 'http://localhost:8080/api/rmb-upper?amount=0'
 
 ## 测试（JUnit 5）
 
-`SumTest` 覆盖四类场景：
+测试覆盖核心计算、Service 与 HTTP API：
 
 - `n = 100` 时公式实现与循环实现都等于 `5050`，且两者一致
 - 参数化用例：`n = 0 / 1 / 10 / 100 / 1000`
 - 负数入参应抛 `IllegalArgumentException`
 - 展开式格式：短序列逐个列出，长序列省略中间
+- 相减常用值、负数结果与 `int` 边界，验证结果使用 `long` 避免溢出
+- 人民币大写覆盖零、常用值、最大整数和非法负数
+- 排序、求和、人民币大写、相减的 Service 行为，以及接口成功和错误场景
 
 ### 运行
 
@@ -128,10 +150,8 @@ java -cp target/classes com.paoding.App 100
 ### 实测结果
 
 ```
-Test run finished after 146 ms
-[         8 tests found           ]
-[         8 tests successful      ]
-[         0 tests failed          ]
+Tests run: 68, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
 ```
 
 ```

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@DisplayName("数组排序与求和 Service")
+@DisplayName("数组排序、求和与相减 Service")
 class SortServiceTest {
 
     private final SortService sortService = new SortService();
@@ -92,5 +92,16 @@ class SortServiceTest {
     @DisplayName("rmbUpper 负数入参抛 IllegalArgumentException")
     void testRmbUpperNegative() {
         assertThrows(IllegalArgumentException.class, () -> sortService.rmbUpper(-1));
+    }
+
+    @Test
+    @DisplayName("subtract 计算两个整数的差")
+    void testSubtract() {
+        assertAll(
+                () -> assertEquals(7L, sortService.subtract(10, 3)),
+                () -> assertEquals(-7L, sortService.subtract(3, 10)),
+                () -> assertEquals(4294967295L,
+                        sortService.subtract(Integer.MAX_VALUE, Integer.MIN_VALUE))
+        );
     }
 }

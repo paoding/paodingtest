@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(SortController.class)
 @Import(SortService.class)
-@DisplayName("数组排序、求和与人民币大写 HTTP API")
+@DisplayName("数组排序、求和、人民币大写与相减 HTTP API")
 class SortControllerTest {
 
     @Autowired
@@ -131,6 +131,44 @@ class SortControllerTest {
     @DisplayName("人民币大写缺少 amount 参数返回 400")
     void testRmbUpperMissingAmount() throws Exception {
         mockMvc.perform(get("/api/rmb-upper"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("两数相减：GET /api/subtract?a=10&b=3")
+    void testSubtract() throws Exception {
+        mockMvc.perform(get("/api/subtract")
+                        .param("a", "10")
+                        .param("b", "3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.a").value(10))
+                .andExpect(jsonPath("$.b").value(3))
+                .andExpect(jsonPath("$.difference").value(7));
+    }
+
+    @Test
+    @DisplayName("相减结果为负数")
+    void testSubtractNegativeDifference() throws Exception {
+        mockMvc.perform(get("/api/subtract")
+                        .param("a", "3")
+                        .param("b", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.difference").value(-7));
+    }
+
+    @Test
+    @DisplayName("缺少 a 参数返回 400")
+    void testSubtractMissingA() throws Exception {
+        mockMvc.perform(get("/api/subtract").param("b", "3"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("非整数参数返回 400")
+    void testSubtractInvalidNumber() throws Exception {
+        mockMvc.perform(get("/api/subtract")
+                        .param("a", "10.5")
+                        .param("b", "3"))
                 .andExpect(status().isBadRequest());
     }
 }

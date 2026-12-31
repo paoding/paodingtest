@@ -2,12 +2,13 @@ package com.paoding.service;
 
 import com.paoding.RmbUpper;
 import com.paoding.Sum;
+import com.paoding.Subtract;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 
 /**
- * 数组排序、1 到 n 求和与人民币大写转换的逻辑计算层。
+ * 数组排序、1 到 n 求和、人民币大写与相减的逻辑计算层。
  */
 @Service
 public class SortService {
@@ -68,5 +69,16 @@ public class SortService {
      */
     public String rmbUpper(int amount) {
         return RmbUpper.of(amount);
+    }
+
+    /**
+     * 计算两个整数的差：a - b。
+     *
+     * @param a 被减数
+     * @param b 减数
+     * @return 差值（long，避免 int 相减溢出）
+     */
+    public long subtract(int a, int b) {
+        return Subtract.subtract(a, b);
     }
 }
