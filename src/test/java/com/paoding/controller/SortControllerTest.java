@@ -9,12 +9,13 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(SortController.class)
 @Import(SortService.class)
-@DisplayName("数组排序、求和、人民币大写与相减 HTTP API")
+@DisplayName("数组排序、求和、人民币大写、相减与翻译 HTTP API")
 class SortControllerTest {
 
     @Autowired
@@ -169,6 +170,63 @@ class SortControllerTest {
         mockMvc.perform(get("/api/subtract")
                         .param("a", "10.5")
                         .param("b", "3"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("中译英：GET /api/translate?text=你好，世界！")
+    void testTranslateChineseToEnglish() throws Exception {
+        mockMvc.perform(get("/api/translate").param("text", "你好，世界！"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/json;charset=UTF-8"))
+                .andExpect(jsonPath("$.text").value("你好，世界！"))
+                .andExpect(jsonPath("$.direction").value("zh-en"))
+                .andExpect(jsonPath("$.translation").value("Hello, world!"));
+    }
+
+    @Test
+    @DisplayName("英译中：自动识别英文输入")
+    void testTranslateEnglishToChinese() throws Exception {
+        mockMvc.perform(get("/api/translate").param("text", "How are you?"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.direction").value("en-zh"))
+                .andExpect(jsonPath("$.translation").value("你好吗？"));
+    }
+
+    @Test
+    @DisplayName("显式指定 direction 参数")
+    void testTranslateExplicitDirection() throws Exception {
+        mockMvc.perform(get("/api/translate")
+                        .param("text", "你好")
+                        .param("direction", "zh-en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.direction").value("zh-en"))
+                .andExpect(jsonPath("$.translation").value("Hello"));
+    }
+
+    @Test
+    @DisplayName("翻译非法 direction 返回 400 并带错误信息")
+    void testTranslateInvalidDirection() throws Exception {
+        mockMvc.perform(get("/api/translate")
+                        .param("text", "你好")
+                        .param("direction", "fr-en"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType("application/json;charset=UTF-8"))
+                .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    @DisplayName("翻译空白文本返回 400")
+    void testTranslateBlankText() throws Exception {
+        mockMvc.perform(get("/api/translate").param("text", "   "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("text 不能为空"));
+    }
+
+    @Test
+    @DisplayName("翻译缺少 text 参数返回 400")
+    void testTranslateMissingText() throws Exception {
+        mockMvc.perform(get("/api/translate"))
                 .andExpect(status().isBadRequest());
     }
 }

@@ -1,11 +1,12 @@
 # paodingtest
 
-测试仓库 —— 用于验证 Git / SSH 通路，包含四个示例：
+测试仓库 —— 用于验证 Git / SSH 通路，包含以下示例：
 
 - **1 到 n 的求和**：纯 Java 实现 + JUnit 5 测试，以及 `GET /api/sum` HTTP API
 - **两个整数相减**：纯 Java 实现 + JUnit 5 测试，以及 `GET /api/subtract` HTTP API
 - **数组排序 HTTP API**：Spring Boot 实现，Controller → Service 分层
 - **人民币金额大写**：整数金额转财务大写文字，`GET /api/rmb-upper` HTTP API
+- **中英文互译**：Service 翻译函数 + `GET /api/translate` HTTP API，内置词句库离线可用
 
 ## 目录结构
 
@@ -20,10 +21,11 @@ paodingtest/
     │   ├── Sum.java                        # 求和逻辑：公式实现 + 循环实现
     │   ├── RmbUpper.java                   # 整数金额转人民币财务大写
     │   ├── Subtract.java                   # 两个整数相减，返回 long 避免溢出
+    │   ├── Translator.java                 # 内置词句库中英文互译
     │   ├── App.java                        # 命令行入口，打印求和过程
     │   ├── Application.java                # Spring Boot 启动类（Web 服务入口）
-    │   ├── controller/SortController.java  # HTTP API：排序、求和、人民币大写与相减
-    │   └── service/SortService.java        # 排序、求和、人民币大写与相减逻辑
+    │   ├── controller/SortController.java  # HTTP API：排序、求和、人民币大写、相减与翻译
+    │   └── service/SortService.java        # 排序、求和、人民币大写、相减与翻译逻辑
     └── test/java/com/paoding/
         ├── SumTest.java                            # JUnit 5 测试
         ├── RmbUpperTest.java                       # 人民币大写测试
@@ -112,6 +114,49 @@ curl 'http://localhost:8080/api/subtract?a=10&b=3'
 
 参数缺失或不是整数时返回 `400`。
 
+## 中英文互译 HTTP API
+
+`GET /api/translate`，Controller 接收文本和可选方向，调用 `SortService` 完成翻译。
+实现使用内置双语词句库：优先匹配完整常用句，未命中时再按常用词组合，全程离线、不依赖外部密钥。
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `text` | 是 | 待翻译的中文或英文文本 |
+| `direction` | 否 | `auto` 自动识别（默认）/ `zh-en` 中译英 / `en-zh` 英译中 |
+
+中文输入使用 GET 请求时，建议用 curl 的 `--data-urlencode` 或在浏览器中对文本做 URL 编码：
+
+```bash
+# 自动识别中文并翻译成英文
+curl --get 'http://localhost:8080/api/translate' \
+  --data-urlencode 'text=你好，世界！'
+# -> {"text":"你好，世界！","direction":"zh-en","translation":"Hello, world!"}
+
+# 自动识别英文并翻译成中文
+curl --get 'http://localhost:8080/api/translate' \
+  --data-urlencode 'text=How are you?'
+# -> {"text":"How are you?","direction":"en-zh","translation":"你好吗？"}
+
+# 显式指定方向
+curl --get 'http://localhost:8080/api/translate' \
+  --data-urlencode 'text=今天天气怎么样？' \
+  --data-urlencode 'direction=zh-en'
+# -> {"text":"今天天气怎么样？","direction":"zh-en","translation":"How is the weather today?"}
+```
+
+`SortService` 同时提供可直接调用的翻译函数：
+
+| 方法 | 说明 |
+|---|---|
+| `translate(String text)` | 自动识别方向并翻译 |
+| `translate(String text, String direction)` | 按 `auto` / `zh-en` / `en-zh` 翻译 |
+| `translateZhToEn(String text)` | 中译英 |
+| `translateEnToZh(String text)` | 英译中 |
+| `resolveTranslationDirection(String text, String direction)` | 校验参数并返回实际翻译方向 |
+
+`direction` 只支持 `auto`、`zh-en`、`en-zh`；文本为空或方向非法时返回 `400`。
+内置词句库已覆盖常见问候、办公、天气、编程和接口场景；未收录的词语会保留原文，数字与专有名词不会丢失。
+
 ## Sum 类
 
 两个互相独立的实现，用于交叉验证：
@@ -134,7 +179,8 @@ curl 'http://localhost:8080/api/subtract?a=10&b=3'
 - 展开式格式：短序列逐个列出，长序列省略中间
 - 相减常用值、负数结果与 `int` 边界，验证结果使用 `long` 避免溢出
 - 人民币大写覆盖零、常用值、最大整数和非法负数
-- 排序、求和、人民币大写、相减的 Service 行为，以及接口成功和错误场景
+- 中英互译覆盖自动方向识别、显式方向、双向常用句、词级组合、空文本和非法方向
+- 排序、求和、人民币大写、相减、翻译的 Service 行为，以及接口成功和错误场景
 
 ### 运行
 
@@ -150,7 +196,7 @@ java -cp target/classes com.paoding.App 100
 ### 实测结果
 
 ```
-Tests run: 68, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 78, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 

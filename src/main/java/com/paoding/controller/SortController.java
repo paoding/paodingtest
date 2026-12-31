@@ -2,18 +2,21 @@ package com.paoding.controller;
 
 import com.paoding.service.SortService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 数组排序、1 到 n 求和、人民币大写与相减查询接口。
+ * 数组排序、1 到 n 求和、人民币大写、相减与中英文互译查询接口。
  *
  * <pre>
  *   GET /api/sort?numbers=5,3,8,1&order=asc
@@ -24,10 +27,15 @@ import java.util.Map;
  *   -> {"amount":10086,"upper":"壹万零捌拾陆元整"}
  *   GET /api/subtract?a=10&b=3
  *   -> {"a":10,"b":3,"difference":7}
+ *   GET /api/translate?text=你好&direction=auto
+ *   -> {"text":"你好","direction":"zh-en","translation":"Hello"}
  * </pre>
  */
 @RestController
+@RequestMapping(produces = "application/json;charset=UTF-8")
 public class SortController {
+
+    private static final MediaType JSON_UTF_8 = new MediaType(MediaType.APPLICATION_JSON, StandardCharsets.UTF_8);
 
     private final SortService sortService;
 
@@ -100,9 +108,31 @@ public class SortController {
         return result;
     }
 
+    /**
+     * 中英文互译，调用 {@link SortService#translate(String, String)}。
+     *
+     * @param text      待翻译文本
+     * @param direction 翻译方向：{@code auto}（默认）、{@code zh-en} 或 {@code en-zh}
+     */
+    @GetMapping("/api/translate")
+    public Map<String, Object> translate(@RequestParam String text,
+                                         @RequestParam(defaultValue = SortService.TRANSLATION_AUTO) String direction) {
+        String resolvedDirection = sortService.resolveTranslationDirection(text, direction);
+        String translation = SortService.TRANSLATION_ZH_EN.equals(resolvedDirection)
+                ? sortService.translateZhToEn(text)
+                : sortService.translateEnToZh(text);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("text", text);
+        result.put("direction", resolvedDirection);
+        result.put("translation", translation);
+        return result;
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleBadRequest(IllegalArgumentException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(JSON_UTF_8)
                 .body(Collections.singletonMap("error", e.getMessage()));
     }
 

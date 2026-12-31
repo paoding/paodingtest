@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@DisplayName("数组排序、求和与相减 Service")
+@DisplayName("数组排序、求和、相减与翻译 Service")
 class SortServiceTest {
 
     private final SortService sortService = new SortService();
@@ -102,6 +102,53 @@ class SortServiceTest {
                 () -> assertEquals(-7L, sortService.subtract(3, 10)),
                 () -> assertEquals(4294967295L,
                         sortService.subtract(Integer.MAX_VALUE, Integer.MIN_VALUE))
+        );
+    }
+
+    @Test
+    @DisplayName("translate 自动识别中译英与英译中")
+    void testTranslateAuto() {
+        assertAll(
+                () -> assertEquals("Hello, world!", sortService.translate("你好，世界！")),
+                () -> assertEquals("你好，世界！", sortService.translate("Hello, world!")),
+                () -> assertEquals("How is the weather today?",
+                        sortService.translate("今天天气怎么样？")),
+                () -> assertEquals("你好吗？", sortService.translate("How are you?"))
+        );
+    }
+
+    @Test
+    @DisplayName("translate 支持显式方向参数")
+    void testTranslateWithDirection() {
+        assertAll(
+                () -> assertEquals("I like coffee", sortService.translate("我喜欢咖啡", "zh-en")),
+                () -> assertEquals("我喜欢咖啡", sortService.translate("I like coffee", "EN-ZH")),
+                () -> assertEquals("Hello", sortService.translate("你好", "zh-en")),
+                () -> assertEquals("你好", sortService.translate("Hello", "en-zh"))
+        );
+    }
+
+    @Test
+    @DisplayName("中译英与英译中函数可直接调用")
+    void testTranslationConvenienceMethods() {
+        assertAll(
+                () -> assertEquals("Can you help me?", sortService.translateZhToEn("你能帮我吗？")),
+                () -> assertEquals("你能帮我吗？", sortService.translateEnToZh("Can you help me?")),
+                () -> assertEquals("zh-en", sortService.resolveTranslationDirection("测试", "auto")),
+                () -> assertEquals("en-zh", sortService.resolveTranslationDirection("test", "auto"))
+        );
+    }
+
+    @Test
+    @DisplayName("翻译空文本或非法方向抛 IllegalArgumentException")
+    void testTranslateInvalidArguments() {
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class, () -> sortService.translate(null)),
+                () -> assertThrows(IllegalArgumentException.class, () -> sortService.translate("   ")),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> sortService.translate("hello", "fr-en")),
+                () -> assertThrows(IllegalArgumentException.class, () -> sortService.translateZhToEn(null)),
+                () -> assertThrows(IllegalArgumentException.class, () -> sortService.translateEnToZh(" "))
         );
     }
 }

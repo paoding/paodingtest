@@ -3,18 +3,23 @@ package com.paoding.service;
 import com.paoding.RmbUpper;
 import com.paoding.Sum;
 import com.paoding.Subtract;
+import com.paoding.Translator;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 
 /**
- * 数组排序、1 到 n 求和、人民币大写与相减的逻辑计算层。
+ * 数组排序、1 到 n 求和、人民币大写、相减与中英互译的逻辑计算层。
  */
 @Service
 public class SortService {
 
     public static final String ORDER_ASC = "asc";
     public static final String ORDER_DESC = "desc";
+
+    public static final String TRANSLATION_AUTO = Translator.AUTO;
+    public static final String TRANSLATION_ZH_EN = Translator.ZH_EN;
+    public static final String TRANSLATION_EN_ZH = Translator.EN_ZH;
 
     /**
      * 对数组排序，不修改入参数组。
@@ -80,5 +85,59 @@ public class SortService {
      */
     public long subtract(int a, int b) {
         return Subtract.subtract(a, b);
+    }
+
+    /**
+     * 中英文互译，自动根据是否包含汉字判断方向。
+     *
+     * @param text 待翻译文本，不能为空
+     * @return 译文
+     * @throws IllegalArgumentException 文本为空时抛出
+     */
+    public String translate(String text) {
+        return Translator.translate(text);
+    }
+
+    /**
+     * 按指定方向进行中英文翻译。
+     *
+     * @param text      待翻译文本，不能为空
+     * @param direction {@code auto}、{@code zh-en} 或 {@code en-zh}
+     * @return 译文
+     * @throws IllegalArgumentException 文本为空或方向非法时抛出
+     */
+    public String translate(String text, String direction) {
+        return Translator.translate(text, direction);
+    }
+
+    /**
+     * 中文翻译为英文。
+     *
+     * @param text 中文文本，不能为空
+     * @return 英文译文
+     */
+    public String translateZhToEn(String text) {
+        return Translator.translateZhToEn(text);
+    }
+
+    /**
+     * 英文翻译为中文。
+     *
+     * @param text 英文文本，不能为空
+     * @return 中文译文
+     */
+    public String translateEnToZh(String text) {
+        return Translator.translateEnToZh(text);
+    }
+
+    /**
+     * 解析实际使用的翻译方向，并校验文本和方向。
+     *
+     * @param text      待翻译文本
+     * @param direction {@code auto}、{@code zh-en} 或 {@code en-zh}
+     * @return 实际方向：{@code zh-en} 或 {@code en-zh}
+     */
+    public String resolveTranslationDirection(String text, String direction) {
+        return Translator.resolveDirection(text, direction);
     }
 }
