@@ -88,6 +88,20 @@ public class SortService {
     }
 
     /**
+     * 统计字符串中的字符数，Unicode 增补字符按一个字符计算。
+     *
+     * @param text 待统计文本，不能为空
+     * @return 字符数
+     * @throws IllegalArgumentException 文本为空时抛出
+     */
+    public int countCharacters(String text) {
+        if (text == null || text.isEmpty()) {
+            throw new IllegalArgumentException("text 不能为空");
+        }
+        return text.codePointCount(0, text.length());
+    }
+
+    /**
      * 中英文互译，自动根据是否包含汉字判断方向。
      *
      * @param text 待翻译文本，不能为空

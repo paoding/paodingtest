@@ -28,6 +28,7 @@ import java.util.Map;
  *   GET /api/subtract?a=10&b=3
  *   -> {"a":10,"b":3,"difference":7}
  *   GET /api/translate?text=你好&direction=auto
+ *   GET /api/character-count?text=你好
  *   -> {"text":"你好","direction":"zh-en","translation":"Hello"}
  * </pre>
  */
@@ -126,6 +127,19 @@ public class SortController {
         result.put("text", text);
         result.put("direction", resolvedDirection);
         result.put("translation", translation);
+        return result;
+    }
+
+    /**
+     * 统计输入字符串的字符数。
+     *
+     * @param text 待统计文本
+     */
+    @GetMapping("/api/character-count")
+    public Map<String, Object> characterCount(@RequestParam String text) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("text", text);
+        result.put("count", sortService.countCharacters(text));
         return result;
     }
 

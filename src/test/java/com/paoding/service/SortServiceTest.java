@@ -106,6 +106,17 @@ class SortServiceTest {
     }
 
     @Test
+    @DisplayName("统计字符串字符数，增补字符按一个字符计算")
+    void testCountCharacters() {
+        assertAll(
+                () -> assertEquals(3, sortService.countCharacters("你好😀")),
+                () -> assertEquals(5, sortService.countCharacters("hello")),
+                () -> assertThrows(IllegalArgumentException.class, () -> sortService.countCharacters("")),
+                () -> assertThrows(IllegalArgumentException.class, () -> sortService.countCharacters(null))
+        );
+    }
+
+    @Test
     @DisplayName("translate 自动识别中译英与英译中")
     void testTranslateAuto() {
         assertAll(

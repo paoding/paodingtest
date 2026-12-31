@@ -46,6 +46,15 @@ class SortControllerTest {
     }
 
     @Test
+    @DisplayName("统计字符串字符数")
+    void testCharacterCount() throws Exception {
+        mockMvc.perform(get("/api/character-count").param("text", "你好😀"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.text").value("你好😀"))
+                .andExpect(jsonPath("$.count").value(3));
+    }
+
+    @Test
     @DisplayName("缺少 numbers 参数返回 400")
     void testMissingNumbers() throws Exception {
         mockMvc.perform(get("/api/sort"))
