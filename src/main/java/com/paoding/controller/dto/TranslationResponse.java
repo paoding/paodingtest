@@ -1,0 +1,2 @@
+package com.paoding.controller.dto;
+public class TranslationResponse { private final String text; private final String direction; private final String translation; public TranslationResponse(String text,String direction,String translation){this.text=text;this.direction=direction;this.translation=translation;} public String getText(){return text;} public String getDirection(){return direction;} public String getTranslation(){return translation;} }

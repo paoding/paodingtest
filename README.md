@@ -24,8 +24,10 @@ paodingtest/
     │   ├── Translator.java                 # 内置词句库中英文互译
     │   ├── App.java                        # 命令行入口，打印求和过程
     │   ├── Application.java                # Spring Boot 启动类（Web 服务入口）
-    │   ├── controller/SortController.java  # HTTP API：排序、求和、人民币大写、相减与翻译
-    │   └── service/SortService.java        # 排序、求和、人民币大写、相减与翻译逻辑
+    │   ├── controller/                    # 按领域拆分的 HTTP adapter 与 DTO
+    │   ├── application/                   # focused use case interface 与实现
+    │   ├── translation/                   # 翻译 engine seam
+    │   └── service/SortService.java       # 兼容旧调用方的 deprecated facade
     └── test/java/com/paoding/
         ├── SumTest.java                            # JUnit 5 测试
         ├── RmbUpperTest.java                       # 人民币大写测试
@@ -36,7 +38,7 @@ paodingtest/
 
 ## 数组排序 HTTP API
 
-`GET /api/sort`，Controller 接收参数后调用 `SortService` 完成排序计算。
+`GET /api/sort`，Controller 接收参数后调用排序 use case 完成排序计算。
 
 | 参数 | 必填 | 说明 |
 |---|---|---|
@@ -62,7 +64,7 @@ curl 'http://localhost:8080/api/sort?numbers=5,3,8,1&order=desc'
 
 ## 1 到 n 求和 HTTP API
 
-`GET /api/sum`，Controller 接收 `n` 后调用 `SortService.sumToN(int n)` 完成求和（底层复用 `Sum.byFormula`）。
+`GET /api/sum`，Controller 接收 `n` 后调用 arithmetic use case 完成求和（底层复用 `Sum.byFormula`）。
 
 | 参数 | 必填 | 说明 |
 |---|---|---|
@@ -77,7 +79,7 @@ curl 'http://localhost:8080/api/sum?n=100'
 
 ## 人民币金额大写 HTTP API
 
-`GET /api/rmb-upper`，Controller 接收 `amount` 后调用 `SortService.rmbUpper(int amount)`，
+`GET /api/rmb-upper`，Controller 接收 `amount` 后调用 money text use case，
 底层是 `RmbUpper.of(int amount)`。
 
 | 参数 | 必填 | 说明 |
@@ -116,7 +118,7 @@ curl 'http://localhost:8080/api/subtract?a=10&b=3'
 
 ## 中英文互译 HTTP API
 
-`GET /api/translate`，Controller 接收文本和可选方向，调用 `SortService` 完成翻译。
+`GET /api/translate`，Controller 接收文本和可选方向，调用 translation use case 完成翻译。
 实现使用内置双语词句库：优先匹配完整常用句，未命中时再按常用词组合，全程离线、不依赖外部密钥。
 
 | 参数 | 必填 | 说明 |
@@ -144,7 +146,7 @@ curl --get 'http://localhost:8080/api/translate' \
 # -> {"text":"今天天气怎么样？","direction":"zh-en","translation":"How is the weather today?"}
 ```
 
-`SortService` 同时提供可直接调用的翻译函数：
+兼容 facade `SortService` 仍提供可直接调用的翻译函数：
 
 | 方法 | 说明 |
 |---|---|
@@ -210,3 +212,9 @@ n = 100
 ## 环境要求
 
 JDK 11 及以上（`pom.xml` 里 `java.version=11`），Maven 3.6+，Web 框架为 Spring Boot 2.7.18。
+
+## 重构后的架构
+
+HTTP 入口已按领域拆分为 `SortController`、`ArithmeticController`、`MoneyTextController`、`TranslationController` 和 `TextMetricsController`。它们依赖 `com.paoding.application` 下的 focused use case interface，不再依赖聚合的 `SortService`。
+
+响应使用 `controller/dto` 下的类型化 DTO，统一错误响应由 `ApiExceptionHandler` 处理。`SortService` 保留为 deprecated compatibility facade，便于旧调用方渐进迁移。翻译入口通过 `TranslationEngine` adapter 隔离当前离线 `Translator`，后续可以替换词库或翻译引擎。

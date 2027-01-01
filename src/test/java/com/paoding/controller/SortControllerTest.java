@@ -1,6 +1,15 @@
 package com.paoding.controller;
 
-import com.paoding.service.SortService;
+import com.paoding.application.ArithmeticService;
+import com.paoding.application.MoneyTextService;
+import com.paoding.application.SortingService;
+import com.paoding.application.TextMetricsService;
+import com.paoding.application.TranslationService;
+import com.paoding.translation.TranslatorEngine;
+import com.paoding.controller.ArithmeticController;
+import com.paoding.controller.MoneyTextController;
+import com.paoding.controller.TextMetricsController;
+import com.paoding.controller.TranslationController;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,8 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(SortController.class)
-@Import(SortService.class)
+@WebMvcTest({SortController.class, ArithmeticController.class, MoneyTextController.class, TextMetricsController.class, TranslationController.class})
+@Import({SortingService.class, ArithmeticService.class, MoneyTextService.class, TextMetricsService.class, TranslationService.class, TranslatorEngine.class})
 @DisplayName("数组排序、求和、人民币大写、相减与翻译 HTTP API")
 class SortControllerTest {
 
